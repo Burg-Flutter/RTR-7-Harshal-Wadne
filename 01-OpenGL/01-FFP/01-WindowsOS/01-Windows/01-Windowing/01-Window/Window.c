@@ -1,0 +1,83 @@
+//Header Files
+#include <stdio.h>
+#include<windows.h>
+
+//Global function declarations
+LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM); //not called anywhere in code it is called by system/loader //all are typedef not macros
+
+//Entry Point Function
+
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow) { //typedef all ,EntryPoint fnction
+	//printf("prev INstance %d", hPrevInstance);
+//int __stdcall WinMain(unsigned int HISNTANCE hInstance,) 
+//Variable declarations
+	WNDCLASSEX wndclass; //typedef
+	HWND hwnd = NULL;
+	MSG msg;   //typedef
+	TCHAR szAppName[] = TEXT("RTR7_065_HJW");
+
+//Code
+//WNDCLASSEX initialization
+	wndclass.cbSize = sizeof(WNDCLASSEX);
+	wndclass.style = CS_HREDRAW | CS_VREDRAW; //macro
+	wndclass.cbClsExtra = 0;
+	wndclass.cbClsExtra = 0;
+	wndclass.lpfnWndProc = WndProc;
+	wndclass.hInstance = hInstance;
+	wndclass.hbrBackground = (HBRUSH)GetStockObject(GRAY_BRUSH); //macro black_brush
+	wndclass.hIcon = LoadIcon(NULL, IDI_APPLICATION); //macro
+	wndclass.hCursor = LoadCursor(NULL, IDC_ARROW); //macro
+	wndclass.lpszClassName = szAppName;
+	wndclass.lpszMenuName = NULL;
+	wndclass.hIconSm = LoadIcon(NULL, IDI_APPLICATION); //macro
+
+//Register above WNDCLASS
+	RegisterClassEx(&wndclass);
+
+//create the Window
+	hwnd = CreateWindow(szAppName,
+		TEXT("My First OpenGL Triangle : Harshal Wadne"),
+		WS_OVERLAPPEDWINDOW, //macro
+		CW_USEDEFAULT, //macro
+		CW_USEDEFAULT, //macro
+		CW_USEDEFAULT, //macro
+		CW_USEDEFAULT, //macro
+		NULL,
+		NULL,
+		hInstance,
+		NULL);
+//show Window
+	ShowWindow(hwnd, iCmdShow);
+
+//update the window to paint its background
+	UpdateWindow(hwnd);
+
+//message loop
+
+	while (GetMessage(&msg, NULL, 0, 0))
+	{
+		TranslateMessage(&msg);
+		DispatchMessage(&msg);
+	}
+
+	return((int)msg.wParam);
+
+}
+
+LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
+	{
+	//code
+		switch (iMsg)
+		{
+		case WM_DESTROY : 
+			PostQuitMessage(0); //alt + f4 manjhe same destroy current focused window 
+			break;
+		case WM_KEYDOWN : //WM ===> Window message
+			PostQuitMessage(0);
+		default : 
+			break;
+		}
+		return (DefWindowProc(hwnd, iMsg, wParam, lParam)); //default window procedure DefWindowProc
+		                                  //wParam ---> word param , lParam -----> long param these both are also called message parameters 
+
+	}
