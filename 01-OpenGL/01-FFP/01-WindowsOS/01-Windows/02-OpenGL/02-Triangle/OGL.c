@@ -249,6 +249,7 @@ void resize(int width, int height) {
 int initialise(void) {
 	//function declarations
 	void resize(int, int);
+	void printGLInfo(void);
 	//varibale declarations
 	PIXELFORMATDESCRIPTOR pfd; 
 	int iPixelFormatIndex;
@@ -298,6 +299,8 @@ int initialise(void) {
 	else
 		fprintf(gpFile, "wglMakeCurrent() succeeded \n");
 
+	printGLInfo();
+
 	//clear screen color to black for triangle
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -306,6 +309,14 @@ int initialise(void) {
 
 
 	return 0;
+}
+
+void printGLInfo(void) {
+	//code
+	fprintf(gpFile, "OpenGL Vendor : %s\n ", glGetString(GL_VENDOR));
+	fprintf(gpFile, "OpenGL Renderer : %s\n ", glGetString(GL_RENDERER));
+	fprintf(gpFile, "OpenGL Version : %s\n ", glGetString(GL_VERSION));
+
 }
 
 void update(void) {

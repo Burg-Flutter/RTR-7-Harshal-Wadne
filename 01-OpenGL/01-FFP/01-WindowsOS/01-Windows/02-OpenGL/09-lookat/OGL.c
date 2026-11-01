@@ -2,6 +2,7 @@
 #include <stdio.h> //for file I/O
 #include <windows.h>
 #include <stdlib.h>
+#include <math.h>
 
 //open gl related header files 
 #include <gl/GL.h>
@@ -29,7 +30,12 @@ WINDOWPLACEMENT wpPrev;
 FILE* gpFile = NULL;
 BOOL beActiveWindow = FALSE;
 BOOL escapeKeyIsPressed = FALSE;
-
+FLOAT angleCube = 0.0f;
+float cameraAngle = 0.0f;
+float cameraRadius = 5.0f;
+float cameraHeight = 6.0f;
+float cameraY = 10.0f;
+float cameraYSpeed = 0.005f;
 
 //Entry Point Function
 
@@ -42,7 +48,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	void uninitialise(void);
 	void render(void); // render manjhe itha render honare hya function madhi
 	void update(void); //
-//Variable declarations
+	//Variable declarations
 	WNDCLASSEX wndclass; //typedef
 	HWND hwnd = NULL;
 	MSG msg;   //typedef
@@ -84,7 +90,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("C:\MyProject\RTR-7-Harshal-Wadne\01-OpenGL\01-FFP\01-WindowsOS\01-Windows\02-OpenGL\09-lookat : Harshal Wadne"),
+		TEXT("RTR-7-Harshal-Wadne\1-OpenGL\1-FFP\OpenGL\3-BWtriangle\2-Perspective : Harshal Wadne"),
 		WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, //macro
 		screenWidth / 2 - WIN_WIDTH / 2, //macro
 		screenHeight / 2 - WIN_HEIGHT / 2, //macro
@@ -97,14 +103,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	//set global window handle
 	ghwnd = hwnd;
 	int iResult = initialise();
-	if (iResult != 0){
+	if (iResult != 0) {
 		fprintf(gpFile, "HJW : initialise() failed with error code in WinMain \n");
 		DestroyWindow(hwnd);
 		hwnd = NULL;
 	}
-	else 
+	else
 		fprintf(gpFile, "HJW : initialise() succeeded in WinMain \n");
-	
+
 	//show Window
 	ShowWindow(hwnd, iCmdShow);
 
@@ -116,8 +122,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 
 
 	//Game loop
-    while (bDone == FALSE) {
-		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)){
+	while (bDone == FALSE) {
+		if (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
 			if (msg.message == WM_QUIT)
 				bDone = TRUE;
 			else {
@@ -141,7 +147,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 
 	//uninitialise
 	uninitialise();
-	
+
 	return((int)msg.wParam);
 
 }
@@ -198,8 +204,8 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)  //
 		default:
 			break;
 		}
-      break;
-	case WM_RBUTTONDOWN :
+		break;
+	case WM_RBUTTONDOWN:
 		MessageBox(hwnd, TEXT("Right mouse button is clicked"), TEXT("Message"), MB_OK);
 		break;
 	case WM_CLOSE:
@@ -254,10 +260,10 @@ int initialise(void) {
 	//function declarations
 	void resize(int, int);
 	//varibale declarations
-	PIXELFORMATDESCRIPTOR pfd; 
+	PIXELFORMATDESCRIPTOR pfd;
 	int iPixelFormatIndex;
 	//code
-    memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
+	memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
 	pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
 	pfd.nVersion = 1;
 	pfd.dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER; //macro
@@ -266,6 +272,7 @@ int initialise(void) {
 	pfd.cGreenBits = 0;
 	pfd.cBlueBits = 0;
 	pfd.cAlphaBits = 0;
+	pfd.cDepthBits = 32;
 	ghdc = GetDC(ghwnd);
 	if (ghdc == NULL) {
 		fprintf(gpFile, "GetDC() failed \n");
@@ -302,6 +309,15 @@ int initialise(void) {
 	else
 		fprintf(gpFile, "wglMakeCurrent() succeeded \n");
 
+	//Note : Rasterizer usually @D monitor madhi #D goshti dakhvaycha kaam karto 
+
+	//enable depth
+	glShadeModel(GL_SMOOTH);
+	glClearDepth(1.0f); //majha depth buffer madhlya saglya bit cha value majha 1 kr
+	glEnable(GL_DEPTH_TEST); //sagle depth 1 rahune karan depth vegrya asu shaktat so tya sati ha call 
+	glDepthFunc(GL_LEQUAL); //lessthan equal manjhe majha depth buffer madhi sagle 1 bhr ani nantr test kr less than equal to 1 kr 
+	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
+
 	//clear screen color to black for triangle
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -314,20 +330,92 @@ int initialise(void) {
 
 void update(void) {
 	//code
+	angleCube = angleCube + 0.03f;
+	if (angleCube >= 360.0f)
+		angleCube++;
+	//camera move
+	cameraAngle = cameraAngle + 0.005f;
+
+	if (cameraAngle >= 360.0f)
+		cameraAngle = cameraAngle - 360.0f;
+
+	cameraY -= cameraYSpeed;
+
+	if (cameraY <= 0.02f)
+	{
+		cameraYSpeed = -cameraYSpeed;
+	}
+
+	if (cameraY >= 10.0f)
+	{
+		cameraYSpeed = -cameraYSpeed;
+	}
+	
 }
 
 void render(void) {
 	//code
-	glClear(GL_COLOR_BUFFER_BIT); 
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	//cuboid
+
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	//glTranslatef(0.0f, 0.0f, -3.0f);
-	gluLookAt(0, 0, 3, 0, 0, 0, 0, 1, 0);
-	// Draw Triangle (colored vertices)
-	glBegin(GL_TRIANGLES);
-		glVertex3f(0.0f, 1.0f, 0.0f);
-		glVertex3f(-1.0f, -1.0f, 0.0f);
-		glVertex3f(1.0f, -1.0f, 0.0f);
+	//glTranslatef(0.0f, 0.0f, -5.0f);
+	float angle = cameraAngle * 3.14159f / 180.0f;
+
+	float cameraX = cameraRadius * sinf(angle);
+	float cameraZ = cameraRadius * cosf(angle);
+	gluLookAt(cameraX, cameraY,cameraZ, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
+	//glScalef(0.75f, 0.75f, 0.75f);
+	//glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	//glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+	// Draw Cube (colored vertices)
+	glBegin(GL_QUADS);
+	//front face 
+	glColor3f(1.0f, 0.0f, 0.0f);
+	glVertex3f(1.0f, 1.0f, 1.0f);
+	glVertex3f(-1.0f, 1.0f, 1.0f);
+	glVertex3f(-1.0f, -1.0f, 1.0f);
+	glVertex3f(1.0f, -1.0f, 1.0f);
+
+	//rigth face
+	glColor3f(0.0f, 1.0f, 0.0f);
+	glVertex3f(1.0f, 1.0f, -1.0f);
+	glVertex3f(1.0f, 1.0f, 1.0f);
+	glVertex3f(1.0f, -1.0f, 1.0f);
+	glVertex3f(1.0f, -1.0f, -1.0f);
+	//back
+	glColor3f(0.0f, 0.0f, 1.0f);
+
+	glVertex3f(1.0f, 1.0f, -1.0f);
+	glVertex3f(-1.0f, 1.0f, -1.0f);
+	glVertex3f(-1.0f, -1.0f, -1.0f);
+	glVertex3f(1.0f, -1.0f, -1.0f);
+
+	//Left face
+	glColor3f(0.0f, 1.0f, 1.0f);
+
+	glVertex3f(-1.0f, 1.0f, 1.0f);
+	glVertex3f(-1.0f, 1.0f, -1.0f);
+	glVertex3f(-1.0f, -1.0f, -1.0f);
+	glVertex3f(-1.0f, -1.0f, 1.0f);
+
+	//Top face
+	glColor3f(1.0f, 0.0f, 1.0f);
+
+	glVertex3f(1.0f, 1.0f, -1.0f);
+	glVertex3f(-1.0f, 1.0f, -1.0f);
+	glVertex3f(-1.0f, 1.0f, 1.0f);
+	glVertex3f(1.0f, 1.0f, 1.0f);
+
+	//Bottom face
+	glColor3f(1.0f, 1.0f, 0.0f);
+
+	glVertex3f(1.0f, -1.0f, 1.0f);
+	glVertex3f(-1.0f, -1.0f, 1.0f);
+	glVertex3f(-1.0f, -1.0f, -1.0f);
+	glVertex3f(1.0f, -1.0f, -1.0f);
 	glEnd();
 
 	//do double buffering
@@ -337,12 +425,12 @@ void render(void) {
 void uninitialise(void) {
 	//code
 	// //if exiting in full screen then first restore and then proceed
-	if (bFullScreen == TRUE){
+	if (bFullScreen == TRUE) {
 		toggleFullScreen();
 		bFullScreen = FALSE;
 	}
 	//first check the current context and if it is then unmake it 
-	if (wglGetCurrentContext() == ghrc){
+	if (wglGetCurrentContext() == ghrc) {
 		wglMakeCurrent(NULL, NULL);
 	}
 	//now destrot the rendering context
@@ -351,7 +439,7 @@ void uninitialise(void) {
 		ghrc = NULL;
 	}
 	//release the device context
-	
+
 	if (ghdc) {
 		ReleaseDC(ghwnd, ghdc);
 		ghdc = NULL;
@@ -368,6 +456,8 @@ void uninitialise(void) {
 		gpFile = NULL;
 	}
 }
+
+
 
 
 //How to go for openGL from our stub code
