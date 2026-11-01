@@ -162,7 +162,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)  //
 				SetTextColor(hdc, RGB(255, 255, 0));
 			else 
 					SetTextColor(hdc, RGB(255, 255, 255));
-			DrawText(hdc, str, -1, &rc, DT_SINGLELINE | DT_CENTER);
+			DrawText(hdc, str, -1, &rc, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
 			EndPaint(hwnd, &ps);
 			//ReleaseDC(hwnd, hdc);
 			break;

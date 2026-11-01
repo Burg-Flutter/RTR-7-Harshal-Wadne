@@ -7,7 +7,7 @@ LRESULT CALLBACK WndProc(HWND, UINT, WPARAM, LPARAM); //not called anywhere in c
 
 //Entry Point Function
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow) { //typedef all ,EntryPoint fnction
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow) { 
 	//printf("prev INstance %d", hPrevInstance);
 //int __stdcall WinMain(unsigned int HISNTANCE hInstance,) 
 //Variable declarations
@@ -47,7 +47,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 		hInstance,
 		NULL);
 //show Window
-	ShowWindow(hwnd, iCmdShow);
+	ShowWindow(hwnd, SW_MINIMIZE);
 
 //update the window to paint its background
 	UpdateWindow(hwnd);
@@ -73,7 +73,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)
 			PostQuitMessage(0); //alt + f4 manjhe same destroy current focused window 
 			break;
 		case WM_KEYDOWN : //WM ===> Window message
-			PostQuitMessage(0);
+			MessageBox(NULL, "Message box for key down", "Handle", MB_YESNOCANCEL);
 		default : 
 			break;
 		}

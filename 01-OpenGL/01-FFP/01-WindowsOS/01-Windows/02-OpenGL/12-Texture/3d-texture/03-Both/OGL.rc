@@ -1,0 +1,4 @@
+#include "OGL.h"
+MYICON ICON harshal.ico
+IDBITMAP_STONE BITMAP Stone.bmp
+IDBITMAP_KUNDALI BITMAP Harshal_Kundali.bmp
