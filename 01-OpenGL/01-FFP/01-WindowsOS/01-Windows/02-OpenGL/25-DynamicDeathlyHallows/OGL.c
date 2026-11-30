@@ -20,8 +20,8 @@
 
 //animation constants
 #define shape_depth_z -5.0f            //all shapes are drawn at this depth
-#define spin_speed 0.6f        //degrees added to the spin every frame
-#define move_frames 1200.0f     //number of frames each shape takes to reach its place
+#define spin_speed 0.15f        //degrees added to the spin every frame
+#define move_frames 4800.0f     //number of frames each shape takes to reach its place
 
 //resting positions (centre of the screen, same as the static drawing)
 #define triangle_stop_x_position 0.0f

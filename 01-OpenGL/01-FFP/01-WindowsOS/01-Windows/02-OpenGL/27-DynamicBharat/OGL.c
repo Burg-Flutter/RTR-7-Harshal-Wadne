@@ -31,6 +31,33 @@ FILE* gpFile = NULL;
 BOOL beActiveWindow = FALSE;
 BOOL escapeKeyIsPressed = FALSE;
 
+
+//plane path : the middle plane moves along y = 0 and its x (planeS) drives the top and bottom planes too
+#define PLANE_START_X -1.75f
+#define PLANE_MERGE_X -0.8f
+#define PLANE_EXIT_X 0.8f
+#define PLANE_END_X 1.75f
+#define PLANE_SIDE_Y 1.25f
+#define PLANE_SCALE 0.22f
+#define PLANE_FORMATION_Y 0.24f //top and bottom planes fly this far above and below the middle plane
+#define LETTER_SCALE 1.3f       //letter size (static Bharat letters are 1.0)
+#define CAMERA_Z -2.7f          //how far the scene is pushed from the camera (smaller number = closer = bigger)
+#define PLANE_SPEED 0.0002f
+#define LETTER_SPEED 0.00075f
+#define FADE_SPEED 0.005f
+#define LETTER_COUNT 6
+
+//Dynamic Bharat state
+float letterProgress[LETTER_COUNT] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f }; //0 = outside the screen, 1 = at its place
+float letterFade[LETTER_COUNT] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };     //tricolor quad alpha
+int currentLetter = 0;
+float planeS = PLANE_START_X;
+float flameTime = 0.0f;
+
+//final x of each letter (B H A R A T) and the place each one starts from, outside the screen
+const float letterFinalX[LETTER_COUNT] = { -0.9625f, -0.6375f, -0.3125f, 0.0125f, 0.3375f, 0.6625f };
+const float letterStartX[LETTER_COUNT] = { -2.6f, -2.4f, -2.4f, 2.4f, 2.4f, 2.6f };
+const float letterStartY[LETTER_COUNT] = { 0.0f, 1.7f, -1.7f, 1.7f, -1.7f, 0.0f };
 //Entry Point Function
 
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLine, int iCmdShow) { //typedef all ,EntryPoint fnction
@@ -133,9 +160,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 					bDone = TRUE;
 				}
 				// always update and render while active
-				update();
-				render();
+				
 			}
+			update();
+			render();
 		}
 	}
 
@@ -268,6 +296,7 @@ int initialise(void) {
 	pfd.cBlueBits = 0;
 	pfd.cAlphaBits = 0;
 	pfd.cDepthBits = 32;
+	pfd.cStencilBits = 8; //stencil keeps the tricolor quad inside the letter
 	ghdc = GetDC(ghwnd);
 	if (ghdc == NULL) {
 		fprintf(gpFile, "GetDC() failed \n");
@@ -315,6 +344,10 @@ int initialise(void) {
 	glDepthFunc(GL_LEQUAL); //lessthan equal manjhe majha depth buffer madhi sagle 1 bhr ani nantr test kr less than equal to 1 kr 
 	glHint(GL_PERSPECTIVE_CORRECTION_HINT, GL_NICEST);
 
+	//blending for the tricolor fade and the flames
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 	//clear screen color to black for triangle
 	glClearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
@@ -334,40 +367,435 @@ void printGLInfo(void) {
 }
 
 void update(void) {
+	//variable declarations
+	int i;
 	//code
+	flameTime = flameTime + 0.002f;
+
+	//letters come in one after the other
+	if (currentLetter < LETTER_COUNT) {
+		letterProgress[currentLetter] = letterProgress[currentLetter] + LETTER_SPEED;
+		if (letterProgress[currentLetter] >= 1.0f) {
+			letterProgress[currentLetter] = 1.0f;
+			currentLetter = currentLetter + 1;
+		}
+		return;
+	}
+
+	//all letters are in place : planes fly
+	if (planeS < PLANE_END_X)
+		planeS = planeS + PLANE_SPEED;
+
+	//tricolor quad fades in on a letter once the planes have passed over it
+	for (i = 0; i < LETTER_COUNT; i++) {
+		if (planeS > (letterFinalX[i] + 0.15f) * LETTER_SCALE && letterFade[i] < 1.0f) {
+			letterFade[i] = letterFade[i] + FADE_SPEED;
+			if (letterFade[i] > 1.0f)
+				letterFade[i] = 1.0f;
+		}
+	}
+}
+
+//point on a cubic bezier curve
+float bezier(float p0, float p1, float p2, float p3, float u) {
+	//code
+	float v = 1.0f - u;
+	return (v * v * v * p0 + 3.0f * u * v * v * p1 + 3.0f * u * u * v * p2 + u * u * u * p3);
+}
+
+//position of a plane for a given planeS : which = 0 top, 1 middle, 2 bottom
+void getPlanePosition(int which, float s, float* px, float* py) {
+	//variable declarations
+	float side = 0.0f;
+	float u;
+	//code
+	if (which == 0)
+		side = 1.0f;
+	else if (which == 2)
+		side = -1.0f;
+
+	*px = s;
+	*py = 0.0f;
+	if (side != 0.0f)
+		*py = side * PLANE_FORMATION_Y; //three separate planes in formation
+	if (side == 0.0f)
+		return;
+
+	if (s < PLANE_MERGE_X) {
+		//curve from the left corner to the middle line
+		u = (s - PLANE_START_X) / (PLANE_MERGE_X - PLANE_START_X);
+		if (u < 0.0f)
+			u = 0.0f;
+		*px = bezier(PLANE_START_X, PLANE_START_X + 0.5f, PLANE_MERGE_X - 0.3f, PLANE_MERGE_X, u);
+		*py = side * bezier(PLANE_SIDE_Y, PLANE_SIDE_Y, PLANE_FORMATION_Y, PLANE_FORMATION_Y, u);
+	}
+	else if (s > PLANE_EXIT_X) {
+		//curve from the middle line to the right corner
+		u = (s - PLANE_EXIT_X) / (PLANE_END_X - PLANE_EXIT_X);
+		if (u > 1.0f)
+			u = 1.0f;
+		*px = bezier(PLANE_EXIT_X, PLANE_EXIT_X + 0.3f, PLANE_END_X - 0.5f, PLANE_END_X, u);
+		*py = side * bezier(PLANE_FORMATION_Y, PLANE_FORMATION_Y, PLANE_SIDE_Y, PLANE_SIDE_Y, u);
+	}
+}
+
+//letter drawn in grey, then the tricolor quad is blended in over it (stencil keeps the quad inside the letter)
+void drawLetter(void (*shape)(void), float fade) {
+	//code
+	glColor3f(0.5f, 0.5f, 0.5f);
+	shape();
+
+	if (fade <= 0.0f)
+		return;
+
+	//mark the letter in the stencil buffer
+	glClear(GL_STENCIL_BUFFER_BIT);
+	glEnable(GL_STENCIL_TEST);
+	glStencilFunc(GL_ALWAYS, 1, 1);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+	glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+	shape();
+	glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+
+	//tricolor quad : saffron (top) -> white (centre) -> green (bottom), only where the letter is
+	glStencilFunc(GL_EQUAL, 1, 1);
+	glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+	glBegin(GL_QUADS);
+	glColor4f(1.0f, 0.6f, 0.2f, fade);
+	glVertex2f(0.0f, 0.25f);
+	glColor4f(1.0f, 0.6f, 0.2f, fade);
+	glVertex2f(0.3f, 0.25f);
+	glColor4f(1.0f, 1.0f, 1.0f, fade);
+	glVertex2f(0.3f, 0.0f);
+	glColor4f(1.0f, 1.0f, 1.0f, fade);
+	glVertex2f(0.0f, 0.0f);
+
+	glColor4f(1.0f, 1.0f, 1.0f, fade);
+	glVertex2f(0.0f, 0.0f);
+	glColor4f(1.0f, 1.0f, 1.0f, fade);
+	glVertex2f(0.3f, 0.0f);
+	glColor4f(0.0745f, 0.5333f, 0.0314f, fade);
+	glVertex2f(0.3f, -0.25f);
+	glColor4f(0.0745f, 0.5333f, 0.0314f, fade);
+	glVertex2f(0.0f, -0.25f);
+	glEnd();
+	glDisable(GL_STENCIL_TEST);
 }
 
 void render(void) {
 	//function declarations
-	void drawJet(void);
+	void shapeB(void);
+	void shapeH(void);
+	void shapeA(void);
+	void shapeR(void);
+	void shapeT(void);
+	void drawLetter(void (*)(void), float);
+	void getPlanePosition(int, float, float*, float*);
+	void drawJet(float, float, float, float, int);
+	//variable declarations
+	void (*shapes[LETTER_COUNT])(void) = { shapeB, shapeH, shapeA, shapeR, shapeA, shapeT };
+	const float PI = 3.14159265f;
+	int i;
+	int plane;
+	float e;
+	float x;
+	float y;
+	float x2;
+	float y2;
+	float angle;
 	//code
-	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	//Trinagle
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT | GL_STENCIL_BUFFER_BIT);
 
 	glMatrixMode(GL_MODELVIEW);
 	glLoadIdentity();
-	
-	//draw the fighter jet
-	drawJet();
+	glTranslatef(0.0f, 0.0f, CAMERA_Z);
+
+	//letters : B H A R A T
+	for (i = 0; i < LETTER_COUNT; i++) {
+		e = letterProgress[i] * letterProgress[i] * (3.0f - 2.0f * letterProgress[i]); //smooth step
+		x = letterStartX[i] + (letterFinalX[i] * LETTER_SCALE - letterStartX[i]) * e;
+		y = letterStartY[i] - letterStartY[i] * e;
+		glPushMatrix();
+		glTranslatef(x, y, 0.0f);
+		glScalef(LETTER_SCALE, LETTER_SCALE, 1.0f);
+		drawLetter(shapes[i], letterFade[i]);
+		glPopMatrix();
+	}
+
+	//planes : bottom, top, then middle on top of them
+	if (currentLetter >= LETTER_COUNT && planeS < PLANE_END_X) {
+		for (i = 0; i < 3; i++) {
+			plane = (i == 0) ? 2 : ((i == 1) ? 0 : 1);
+			getPlanePosition(plane, planeS, &x, &y);
+			getPlanePosition(plane, planeS + 0.01f, &x2, &y2);
+			angle = atan2f(y2 - y, x2 - x) * 180.0f / PI;
+			drawJet(x, y, angle, PLANE_SCALE, plane);
+		}
+	}
 
 	//do double buffering
 	SwapBuffers(ghdc);
 }
 
+void shapeB(void)
+{
+	glBegin(GL_QUADS);
+
+	//spine
+	glVertex2f(0.0f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, -0.25f);
+	glVertex2f(0.0f, -0.25f);
+
+	//top bar
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.25f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//top right chamfer
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.25f, 0.175f);
+
+	//upper bowl stem
+	glVertex2f(0.225f, 0.175f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+
+	//upper waist chamfer
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.27f, 0.0f);
+	glVertex2f(0.225f, 0.0f);
+
+	//middle bar
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
+
+	//lower waist chamfer
+	glVertex2f(0.225f, 0.0f);
+	glVertex2f(0.27f, 0.0f);
+	glVertex2f(0.3f, -0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+
+	//lower bowl stem
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.3f, -0.0375f);
+	glVertex2f(0.3f, -0.175f);
+	glVertex2f(0.225f, -0.175f);
+
+	//bottom bar
+	glVertex2f(0.075f, -0.175f);
+	glVertex2f(0.25f, -0.175f);
+	glVertex2f(0.25f, -0.25f);
+	glVertex2f(0.075f, -0.25f);
+
+	//bottom right chamfer
+	glVertex2f(0.25f, -0.175f);
+	glVertex2f(0.3f, -0.175f);
+	glVertex2f(0.3f, -0.2f);
+	glVertex2f(0.25f, -0.25f);
+
+	glEnd();
+}
+
+void shapeH(void)
+{
+	glBegin(GL_QUADS);
+
+	//left stem
+	glVertex2f(0.0f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, -0.25f);
+	glVertex2f(0.0f, -0.25f);
+
+	//right stem
+	glVertex2f(0.225f, 0.25f);
+	glVertex2f(0.3f, 0.25f);
+	glVertex2f(0.3f, -0.25f);
+	glVertex2f(0.225f, -0.25f);
+
+	//cross bar
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
+
+	glEnd();
+}
+
+void shapeA(void)
+{
+	glBegin(GL_QUADS);
+
+	//left leg
+	glVertex2f(0.0f, 0.2f);
+	glVertex2f(0.075f, 0.2f);
+	glVertex2f(0.075f, -0.25f);
+	glVertex2f(0.0f, -0.25f);
+
+	//left top chamfer
+	glVertex2f(0.0f, 0.2f);
+	glVertex2f(0.05f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, 0.2f);
+
+	//top bar
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.225f, 0.25f);
+	glVertex2f(0.225f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//right top chamfer
+	glVertex2f(0.225f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.225f, 0.2f);
+
+	//right leg
+	glVertex2f(0.225f, 0.2f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.3f, -0.25f);
+	glVertex2f(0.225f, -0.25f);
+
+	//cross bar
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
+
+	glEnd();
+}
+
+void shapeR(void)
+{
+	glBegin(GL_QUADS);
+
+	//spine
+	glVertex2f(0.0f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, -0.25f);
+	glVertex2f(0.0f, -0.25f);
+
+	//top bar
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.25f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//top right chamfer
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.25f, 0.175f);
+
+	//bowl stem
+	glVertex2f(0.225f, 0.175f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+
+	//middle bar
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
+
+	//bowl bottom chamfer (waist)
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.2625f, -0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+
+	//slanted leg (constant 0.075 width)
+	glVertex2f(0.1875f, -0.0375f);
+	glVertex2f(0.2625f, -0.0375f);
+	glVertex2f(0.3f, -0.25f);
+	glVertex2f(0.225f, -0.25f);
+
+	glEnd();
+}
+
+void shapeT(void)
+{
+	glBegin(GL_QUADS);
+
+	//top bar
+	glVertex2f(0.0f, 0.25f);
+	glVertex2f(0.3f, 0.25f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.0f, 0.175f);
+
+	//stem
+	glVertex2f(0.1125f, 0.175f);
+	glVertex2f(0.1875f, 0.175f);
+	glVertex2f(0.1875f, -0.25f);
+	glVertex2f(0.1125f, -0.25f);
+
+	glEnd();
+}
+
+//flame behind the engine nozzles (orange for top, white for middle, green for bottom plane)
+void drawFlame(int flameIndex) {
+	//variable declarations
+	const float flameColor[3][3] = { { 1.0f, 0.55f, 0.1f }, { 1.0f, 1.0f, 1.0f }, { 0.1f, 0.75f, 0.1f } };
+	int i;
+	float cx;
+	float length;
+	float coreR;
+	float coreG;
+	float coreB;
+	//code
+	coreR = (flameColor[flameIndex][0] + 1.0f) * 0.5f;
+	coreG = (flameColor[flameIndex][1] + 1.0f) * 0.5f;
+	coreB = (flameColor[flameIndex][2] + 1.0f) * 0.5f;
+	for (i = 0; i < 2; i++) {
+		cx = (i == 0) ? 0.3483f : 0.4382f;
+		length = 0.30f + 0.06f * sinf(flameTime + (float)i * 1.7f);
+
+		//outer flame
+		glBegin(GL_TRIANGLES);
+		glColor4f(flameColor[flameIndex][0], flameColor[flameIndex][1], flameColor[flameIndex][2], 0.9f);
+		glVertex2f(cx - 0.022f, 0.9461f);
+		glColor4f(flameColor[flameIndex][0], flameColor[flameIndex][1], flameColor[flameIndex][2], 0.9f);
+		glVertex2f(cx + 0.022f, 0.9461f);
+		glColor4f(flameColor[flameIndex][0], flameColor[flameIndex][1], flameColor[flameIndex][2], 0.0f);
+		glVertex2f(cx, 0.9461f + length);
+		glEnd();
+
+		//inner core
+		glBegin(GL_TRIANGLES);
+		glColor4f(coreR, coreG, coreB, 1.0f);
+		glVertex2f(cx - 0.011f, 0.9461f);
+		glColor4f(coreR, coreG, coreB, 1.0f);
+		glVertex2f(cx + 0.011f, 0.9461f);
+		glColor4f(coreR, coreG, coreB, 0.0f);
+		glVertex2f(cx, 0.9461f + length * 0.55f);
+		glEnd();
+	}
+}
+
 //Fighter jet (top view) pointing towards right side
 //All vertices are in 0..1 space: x = (pixel_x - 650) / 890, y = (pixel_y - 100) / 890
 //(nose at y = 0, tail at y = 1, left wingtip at x = 0). The matrix below sizes and turns the jet
-void drawJet(void) {
+void drawJet(float posX, float posY, float angle, float scale, int flameIndex) {
 	//variable declarations
 	int i;
 	const float PI = 3.14159265f;
 	//code
 	glPushMatrix();
-	glTranslatef(0.0f, 0.0f, -12.0f);      //move the jet in front of the camera
-	glScalef(2.0f, 2.0f, 1.0f);            //jet size (0..1 space -> OpenGL units)
+	glTranslatef(posX, posY, 0.0f);        //place the jet in the scene (camera distance is already applied in render)
+	glRotatef(angle, 0.0f, 0.0f, 1.0f);    //turn the jet along its path
+	glScalef(scale, scale, 1.0f);          //jet size (0..1 space -> OpenGL units)
 	glRotatef(90.0f, 0.0f, 0.0f, 1.0f);    //turn nose from top to right side
 	glTranslatef(-0.3933f, -0.5f, 0.0f);   //centre of the jet in 0..1 space
-	glLineWidth(2.0f);
+	glLineWidth(1.5f);
+	drawFlame(flameIndex);
 
 	//main delta wings (GL_QUADS)
 	glColor3f(0.52f, 0.54f, 0.56f);
@@ -599,35 +1027,30 @@ void drawJet(void) {
 	glVertex2f(0.1562f, 0.7640f);
 	glVertex2f(0.1371f, 0.7640f);
 	glEnd();
+	//IAF insignia : concentric circles (orange outer, white middle, green centre)
+	glColor3f(1.0f, 0.6f, 0.2f);
 	glBegin(GL_TRIANGLE_FAN);
 	glVertex2f(0.1180f, 0.7607f);
 	for (i = 0; i <= 24; i++) {
 		float t = 2.0f * PI * (float)i / 24.0f;
-		glVertex2f(0.1180f + 0.0191f * cosf(t), 0.7607f + 0.0191f * sinf(t));
+		glVertex2f(0.1180f + 0.045f * cosf(t), 0.7607f + 0.045f * sinf(t));
 	}
 	glEnd();
-	glColor3f(0.20f, 0.20f, 0.22f);
-	glBegin(GL_LINE_LOOP);
-	for (i = 0; i < 24; i++) {
-		float t = 2.0f * PI * (float)i / 24.0f;
-		glVertex2f(0.1180f + 0.0191f * cosf(t), 0.7607f + 0.0191f * sinf(t));
-	}
-	glEnd();
-	//star (offsets are in the same 0..1 units)
-	glColor3f(0.42f, 0.42f, 0.44f);
+	glColor3f(1.0f, 1.0f, 1.0f);
 	glBegin(GL_TRIANGLE_FAN);
 	glVertex2f(0.1180f, 0.7607f);
-	glVertex2f(0.1180f + 0.0000f, 0.7607f - 0.0112f);
-	glVertex2f(0.1180f + 0.0026f, 0.7607f - 0.0036f);
-	glVertex2f(0.1180f + 0.0107f, 0.7607f - 0.0035f);
-	glVertex2f(0.1180f + 0.0043f, 0.7607f + 0.0014f);
-	glVertex2f(0.1180f + 0.0066f, 0.7607f + 0.0091f);
-	glVertex2f(0.1180f + 0.0000f, 0.7607f + 0.0045f);
-	glVertex2f(0.1180f - 0.0066f, 0.7607f + 0.0091f);
-	glVertex2f(0.1180f - 0.0043f, 0.7607f + 0.0014f);
-	glVertex2f(0.1180f - 0.0107f, 0.7607f - 0.0035f);
-	glVertex2f(0.1180f - 0.0026f, 0.7607f - 0.0036f);
-	glVertex2f(0.1180f + 0.0000f, 0.7607f - 0.0112f);
+	for (i = 0; i <= 24; i++) {
+		float t = 2.0f * PI * (float)i / 24.0f;
+		glVertex2f(0.1180f + 0.030f * cosf(t), 0.7607f + 0.030f * sinf(t));
+	}
+	glEnd();
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glBegin(GL_TRIANGLE_FAN);
+	glVertex2f(0.1180f, 0.7607f);
+	for (i = 0; i <= 24; i++) {
+		float t = 2.0f * PI * (float)i / 24.0f;
+		glVertex2f(0.1180f + 0.015f * cosf(t), 0.7607f + 0.015f * sinf(t));
+	}
 	glEnd();
 
 	//"01" tail number on right wing (GL_LINE_LOOP for 0, GL_LINE_STRIP for 1)

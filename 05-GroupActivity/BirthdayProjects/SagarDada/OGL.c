@@ -28,6 +28,10 @@ extern void drawStreetLight(void);
 extern void renderCake(float, float, float, float);
 extern void renderCandle(float, float, float);
 extern void renderBalloon(float, float, float, float, float, float);
+void suj_TechnologiesSlide(void);
+void suj_TeamSlide(void);
+void suj_GuidesSlide(void);
+void suj_IgnitedSlide(void);
 
 #define GL_CONSTANT_ALPHA 0x8003
 #define GL_ONE_MINUS_CONSTANT_ALPHA 0x8004
@@ -56,7 +60,7 @@ BOOL escapeKeyIsPressed = FALSE;
 //FLOAT AashramMove = -2.0f;
 FLOAT FadeInValue = 1.0f;
 int allRendered = 0;
-FLOAT carMove = -1.0f;
+FLOAT carMove = -1.9f;
 int carPhase = 0;
 FLOAT personAlpha = 1.0f;
 FLOAT sagarX = 0.0f;
@@ -64,6 +68,20 @@ FLOAT hemantX = 1.0f;
 FLOAT srinivasX = 1.2f;
 FLOAT morningT = 0.0f;
 int morningWait = 0;
+int morningEndHold = 0;
+
+//credits slides (scenes after the morning scene, which is allRendered == 4)
+#define SCENE_TECH 5
+#define SCENE_TEAM 6
+#define SCENE_GUIDES 7
+#define SCENE_IGNITED 8
+
+//placeholder technologies, edit these later
+static const char* kTechnologies[3] = {
+	"OPENGL (FIXED FUNCTION)",
+	"C LANGUAGE",
+	"WIN32 API"
+};
 BOOL startFading = FALSE;
 GLuint base = 0;
 GLuint baseSmall = 0;
@@ -76,6 +94,12 @@ int capHeightSmall = 0;
 GLuint baseTiny = 0;
 int charWidthTiny[96];
 int capHeightTiny = 0;
+GLuint baseMedium = 0;
+int charWidthMedium[96];
+int capHeightMedium = 0;
+GLuint baseBody = 0;
+int charWidthBody[96];
+int capHeightBody = 0;
 
 //Entry Point Function
 
@@ -130,7 +154,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("RTR-7-Harshal-Wadne\1-OpenGL\1-FFP\OpenGL\3-BWtriangle\2-Perspective : Harshal Wadne"),
+		TEXT("PRASAD BIRTHDAY"),
 		WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, //macro
 		screenWidth / 2 - WIN_WIDTH / 2, //macro
 		screenHeight / 2 - WIN_HEIGHT / 2, //macro
@@ -398,12 +422,12 @@ void update(void)
 	{
 		if (FadeInValue > 0.0f)
 		{
-			FadeInValue -= 0.003f;
+			FadeInValue -= 0.0008f;
 		}
 		else
 		{
 			FadeInValue = 0.0f;
-			if (allRendered < 3)
+			if (allRendered < 3 || (allRendered >= SCENE_TECH && allRendered < SCENE_IGNITED))
 			{
 				startFading = TRUE;
 			}
@@ -411,8 +435,8 @@ void update(void)
 			{
 				if (carPhase == 0)
 				{
-					carMove += 0.001f;
-					t = (carMove + 1.0f) / 3.2f;
+					carMove += 0.0006f;
+					t = (carMove + 1.9f) / 4.1f;
 					sagarX = 0.0f + (1.0f - 0.0f) * t;
 					hemantX = 1.0f + (-0.9f - 1.0f) * t;
 					srinivasX = 1.2f + (-1.3f - 1.2f) * t;
@@ -423,7 +447,7 @@ void update(void)
 				}
 				else if (carPhase == 1)
 				{
-					carMove -= 0.001f;
+					carMove -= 0.0006f;
 					t = (2.2f - carMove) / 2.2f;
 					sagarX = 1.0f + (0.15f - 1.0f) * t;
 					hemantX = -0.9f + (-0.15f + 0.9f) * t;
@@ -436,7 +460,7 @@ void update(void)
 				}
 				else if (carPhase == 2)
 				{
-					personAlpha -= 0.01f;
+					personAlpha -= 0.006f;
 					if (personAlpha <= 0.0f)
 					{
 						personAlpha = 0.0f;
@@ -445,7 +469,7 @@ void update(void)
 				}
 				else
 				{
-					carMove -= 0.001f;
+					carMove -= 0.0006f;
 					if (carMove <= -2.2f)
 					{
 						startFading = TRUE;
@@ -460,11 +484,19 @@ void update(void)
 				}
 				else if (morningT < 1.0f)
 				{
-					morningT += 0.0004f;
+					morningT += 0.0003f;
 					if (morningT > 1.0f)
 					{
 						morningT = 1.0f;
 					}
+				}
+				else if (morningEndHold < 600)
+				{
+					morningEndHold++;
+				}
+				else
+				{
+					startFading = TRUE;
 				}
 			}
 		}
@@ -473,7 +505,7 @@ void update(void)
 	{
 		if (FadeInValue < 1.0f)
 		{
-			FadeInValue += 0.003f;
+			FadeInValue += 0.0008f;
 		}
 		else
 		{
@@ -493,7 +525,7 @@ void render(void)
 
 	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-	if (allRendered < 3)
+	if (allRendered < 3 || allRendered >= SCENE_TECH)
 	{
 		glMatrixMode(GL_PROJECTION);
 		glLoadIdentity();
@@ -542,19 +574,21 @@ void render(void)
 		drawAshram();
 
 		glLoadIdentity();
-		glTranslatef(-1.4f, -0.68f, -2.3f);
+		glTranslatef(-1.4f, -0.72f, -2.3f);
 		glScalef(0.7f, 0.7f, 1.0f);
 		drawStreetLight();
 
 		glLoadIdentity();
-		glTranslatef(-0.85f, -0.68f, -2.3f);
+		glTranslatef(-0.85f, -0.72f, -2.3f);
 		glScalef(0.7f, 0.7f, 1.0f);
 		drawStreetLight();
 
 		glLoadIdentity();
-		glTranslatef(0.85f, -0.68f, -2.3f);
+		glTranslatef(0.85f, -0.72f, -2.3f);
 		glScalef(-0.7f, 0.7f, 1.0f);
 		drawStreetLight();
+
+		glDisable(GL_DEPTH_TEST);
 
 		if (personAlpha > 0.0f)
 		{
@@ -566,17 +600,17 @@ void render(void)
 			}
 
 			glLoadIdentity();
-			glTranslatef(sagarX, -0.471f, -2.3f);
+			glTranslatef(sagarX, -0.511f, -2.3f);
 			glScalef(0.19f, 0.19f, 1.0f);
 			renderPerson(0.0f, 0.0f, 100.0f);
 
 			glLoadIdentity();
-			glTranslatef(hemantX, -0.539f, -2.3f);
+			glTranslatef(hemantX, -0.579f, -2.3f);
 			glScalef(0.16f, 0.16f, 1.0f);
 			PrasadHappyBirthdayPerson();
 
 			glLoadIdentity();
-			glTranslatef(srinivasX, -0.5425f, -2.3f);
+			glTranslatef(srinivasX, -0.5825f, -2.3f);
 			glScalef(0.25f, 0.25f, 1.0f);
 			suj_drawPersonWithFlower();
 
@@ -592,8 +626,10 @@ void render(void)
 		}
 		glScalef(0.5f, 0.5f, 0.9f);
 		renderCar();
+
+		glEnable(GL_DEPTH_TEST);
 	}
-	else
+	else if (allRendered == 4)
 	{
 		MorningBackgroud();
 		drawPond();
@@ -648,6 +684,22 @@ void render(void)
 		renderCandle(0.11f, 0.12f, 80.0f);
 		renderBalloon(-0.3f, 0.0f, 30.0f, 0.192f, 0.302f, 0.615f);
 		renderBalloon(0.3f, 0.0f, 30.0f, 0.92f, 0.102f, 0.315f);
+	}
+	else if (allRendered == SCENE_TECH)
+	{
+		suj_TechnologiesSlide();
+	}
+	else if (allRendered == SCENE_TEAM)
+	{
+		suj_TeamSlide();
+	}
+	else if (allRendered == SCENE_GUIDES)
+	{
+		suj_GuidesSlide();
+	}
+	else if (allRendered == SCENE_IGNITED)
+	{
+		suj_IgnitedSlide();
 	}
 
 	FadeIn();
@@ -798,6 +850,56 @@ GLvoid BuildFont(GLvoid)
 	capHeightTiny = tm.tmAscent - tm.tmInternalLeading;
 	SelectObject(ghdc, oldfont);
 	DeleteObject(font);
+
+	baseMedium = glGenLists(96);
+	font = CreateFont(-75,
+		0,
+		0,
+		0,
+		FW_BOLD,
+		FALSE,
+		FALSE,
+		FALSE,
+		ANSI_CHARSET,
+		OUT_TT_PRECIS,
+		CLIP_DEFAULT_PRECIS,
+		ANTIALIASED_QUALITY,
+		FF_DONTCARE | DEFAULT_PITCH,
+		"Algerian"
+	);
+
+	oldfont = (HFONT)SelectObject(ghdc, font);
+	wglUseFontBitmaps(ghdc, 32, 96, baseMedium);
+	GetCharWidth32(ghdc, 32, 127, charWidthMedium);
+	GetTextMetrics(ghdc, &tm);
+	capHeightMedium = tm.tmAscent - tm.tmInternalLeading;
+	SelectObject(ghdc, oldfont);
+	DeleteObject(font);
+
+	baseBody = glGenLists(96);
+	font = CreateFont(-42,
+		0,
+		0,
+		0,
+		FW_BOLD,
+		FALSE,
+		FALSE,
+		FALSE,
+		ANSI_CHARSET,
+		OUT_TT_PRECIS,
+		CLIP_DEFAULT_PRECIS,
+		ANTIALIASED_QUALITY,
+		FF_DONTCARE | DEFAULT_PITCH,
+		"Algerian"
+	);
+
+	oldfont = (HFONT)SelectObject(ghdc, font);
+	wglUseFontBitmaps(ghdc, 32, 96, baseBody);
+	GetCharWidth32(ghdc, 32, 127, charWidthBody);
+	GetTextMetrics(ghdc, &tm);
+	capHeightBody = tm.tmAscent - tm.tmInternalLeading;
+	SelectObject(ghdc, oldfont);
+	DeleteObject(font);
 }
 
 GLvoid KillFont(GLvoid)
@@ -805,6 +907,8 @@ GLvoid KillFont(GLvoid)
 	glDeleteLists(base, 96);
 	glDeleteLists(baseSmall, 96);
 	glDeleteLists(baseTiny, 96);
+	glDeleteLists(baseMedium, 96);
+	glDeleteLists(baseBody, 96);
 }
 
 GLvoid glPrint(const char* fmt, ...)                // Custom GL "Print" Routine
@@ -859,6 +963,44 @@ GLvoid glPrintTiny(const char* fmt, ...)
 
 	glPushAttrib(GL_LIST_BIT);
 	glListBase(baseTiny - 32);
+
+	glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
+	glPopAttrib();
+}
+
+GLvoid glPrintMedium(const char* fmt, ...)
+{
+	char text[256];
+	va_list ap;
+
+	if (fmt == NULL)
+		return;
+
+	va_start(ap, fmt);
+	vsprintf(text, fmt, ap);
+	va_end(ap);
+
+	glPushAttrib(GL_LIST_BIT);
+	glListBase(baseMedium - 32);
+
+	glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
+	glPopAttrib();
+}
+
+GLvoid glPrintBody(const char* fmt, ...)
+{
+	char text[256];
+	va_list ap;
+
+	if (fmt == NULL)
+		return;
+
+	va_start(ap, fmt);
+	vsprintf(text, fmt, ap);
+	va_end(ap);
+
+	glPushAttrib(GL_LIST_BIT);
+	glListBase(baseBody - 32);
 
 	glCallLists(strlen(text), GL_UNSIGNED_BYTE, text);
 	glPopAttrib();
@@ -926,22 +1068,91 @@ void suj_DemoText(void)
 void suj_Happy(void)
 {
 	glColor3f(1.00f, 0.84f, 0.00f);
-	glRasterPos3f(lineStartX(charWidthSmall, "HAPPY BIRTHDAY PRASAD", ""), 0.0f - capHeightSmall / (float)winHeight, -1.0f);
-	glPrintSmall("HAPPY");
+	glRasterPos3f(lineStartX(charWidthMedium, "HAPPY BIRTHDAY PRASAD", ""), 0.0f - capHeightMedium / (float)winHeight, -1.0f);
+	glPrintMedium("HAPPY");
 }
 
 void suj_Birthday(void)
 {
 	glColor3f(1.00f, 0.84f, 0.00f);
-	glRasterPos3f(lineStartX(charWidthSmall, "HAPPY BIRTHDAY PRASAD", "HAPPY "), 0.0f - capHeightSmall / (float)winHeight, -1.0f);
-	glPrintSmall("BIRTHDAY");
+	glRasterPos3f(lineStartX(charWidthMedium, "HAPPY BIRTHDAY PRASAD", "HAPPY "), 0.0f - capHeightMedium / (float)winHeight, -1.0f);
+	glPrintMedium("BIRTHDAY");
 }
 
 void suj_PRASAD(void)
 {
 	glColor3f(1.00f, 0.84f, 0.00f);
-	glRasterPos3f(lineStartX(charWidthSmall, "HAPPY BIRTHDAY PRASAD", "HAPPY BIRTHDAY "), 0.0f - capHeightSmall / (float)winHeight, -1.0f);
-	glPrintSmall("PRASAD");
+	glRasterPos3f(lineStartX(charWidthMedium, "HAPPY BIRTHDAY PRASAD", "HAPPY BIRTHDAY "), 0.0f - capHeightMedium / (float)winHeight, -1.0f);
+	glPrintMedium("PRASAD");
+}
+
+//pixels above (+) or below (-) the screen center, converted to the -1..1 raster position
+#define PX_Y(p) ((p) * 2.0f / (float)winHeight)
+
+void suj_TechnologiesSlide(void)
+{
+	int i;
+
+	glColor3f(1.00f, 0.84f, 0.00f);
+	glRasterPos3f(lineStartX(charWidthSmall, "TECHNOLOGIES USED", ""), PX_Y(140), -1.0f);
+	glPrintSmall("TECHNOLOGIES USED");
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+	for (i = 0; i < 3; i++)
+	{
+		glRasterPos3f(lineStartX(charWidthBody, kTechnologies[i], ""), PX_Y(40 - i * 60), -1.0f);
+		glPrintBody("%s", kTechnologies[i]);
+	}
+}
+
+void suj_TeamSlide(void)
+{
+	glColor3f(1.00f, 0.84f, 0.00f);
+	glRasterPos3f(lineStartX(charWidthSmall, "GROUP LEADER", ""), PX_Y(230), -1.0f);
+	glPrintSmall("GROUP LEADER");
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glRasterPos3f(lineStartX(charWidthBody, "GAURI DHUDANDE", ""), PX_Y(170), -1.0f);
+	glPrintBody("GAURI DHUDANDE");
+
+	glColor3f(1.00f, 0.84f, 0.00f);
+	glRasterPos3f(lineStartX(charWidthSmall, "GROUP MEMBERS", ""), PX_Y(80), -1.0f);
+	glPrintSmall("GROUP MEMBERS");
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glRasterPos3f(lineStartX(charWidthBody, "HARSHAL WADNE", ""), PX_Y(20), -1.0f);
+	glPrintBody("HARSHAL WADNE");
+	glRasterPos3f(lineStartX(charWidthBody, "YOGESH GUNJAL", ""), PX_Y(-35), -1.0f);
+	glPrintBody("YOGESH GUNJAL");
+	glRasterPos3f(lineStartX(charWidthBody, "SAGAR RAUT", ""), PX_Y(-90), -1.0f);
+	glPrintBody("SAGAR RAUT");
+	glRasterPos3f(lineStartX(charWidthBody, "SRINIVAS JAGAVE", ""), PX_Y(-145), -1.0f);
+	glPrintBody("SRINIVAS JAGAVE");
+	glRasterPos3f(lineStartX(charWidthBody, "HEMANT BAHIRAT", ""), PX_Y(-200), -1.0f);
+	glPrintBody("HEMANT BAHIRAT");
+}
+
+void suj_GuidesSlide(void)
+{
+	glColor3f(1.00f, 0.84f, 0.00f);
+	glRasterPos3f(lineStartX(charWidthSmall, "UNDER THE GUIDANCE OF", ""), PX_Y(100), -1.0f);
+	glPrintSmall("UNDER THE GUIDANCE OF");
+
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glRasterPos3f(lineStartX(charWidthBody, "PRANDNYA GOKALE MAM", ""), PX_Y(20), -1.0f);
+	glPrintBody("PRANDNYA GOKALE MAM");
+	glRasterPos3f(lineStartX(charWidthBody, "DR. RAMA GOKHALE MAM", ""), PX_Y(-50), -1.0f);
+	glPrintBody("DR. RAMA GOKHALE MAM");
+}
+
+void suj_IgnitedSlide(void)
+{
+	glColor3f(1.00f, 0.84f, 0.00f);
+	glRasterPos3f(lineStartX(charWidthSmall, "IGNITED BY", ""), PX_Y(60), -1.0f);
+	glPrintSmall("IGNITED BY");
+
+	glRasterPos3f(lineStartX(charWidthSmall, "DR. ER . VIJAY D GOKHALE", ""), PX_Y(-20), -1.0f);
+	glPrintSmall("DR. ER . VIJAY D GOKHALE");
 }
 
 void drawBirthdayBanner(void)

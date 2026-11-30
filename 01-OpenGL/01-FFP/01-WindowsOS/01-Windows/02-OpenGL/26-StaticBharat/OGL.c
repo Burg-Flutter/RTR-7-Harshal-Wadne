@@ -336,40 +336,70 @@ void update(void) {
 
 void drawB(void)
 {
-	//B (0.325 wide)
+	//B (0.3 wide, chamfered)
 
 	glColor3f(1.0f, 1.0f, 1.0f);
 	glBegin(GL_QUADS);
 
-	//left stem
-	glVertex2f(0.05f, 0.25f);
-	glVertex2f(0.125f, 0.25f);
-	glVertex2f(0.125f, -0.25f);
-	glVertex2f(0.05f, -0.25f);
-
-	//right stem
-	glVertex2f(0.25f, 0.25f);
-	glVertex2f(0.325f, 0.25f);
-	glVertex2f(0.325f, -0.25f);
-	glVertex2f(0.25f, -0.25f);
+	//spine
+	glVertex2f(0.0f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, -0.25f);
+	glVertex2f(0.0f, -0.25f);
 
 	//top bar
-	glVertex2f(0.025f, 0.25f);
-	glVertex2f(0.325f, 0.25f);
-	glVertex2f(0.325f, 0.175f);
-	glVertex2f(0.025f, 0.175f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.25f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//top right chamfer
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.25f, 0.175f);
+
+	//upper bowl stem
+	glVertex2f(0.225f, 0.175f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+
+	//upper waist chamfer
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.27f, 0.0f);
+	glVertex2f(0.225f, 0.0f);
 
 	//middle bar
-	glVertex2f(0.025f, 0.0375f);
-	glVertex2f(0.325f, 0.0375f);
-	glVertex2f(0.325f, -0.0375f);
-	glVertex2f(0.025f, -0.0375f);
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
+
+	//lower waist chamfer
+	glVertex2f(0.225f, 0.0f);
+	glVertex2f(0.27f, 0.0f);
+	glVertex2f(0.3f, -0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+
+	//lower bowl stem
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.3f, -0.0375f);
+	glVertex2f(0.3f, -0.175f);
+	glVertex2f(0.225f, -0.175f);
 
 	//bottom bar
-	glVertex2f(0.025f, -0.175f);
-	glVertex2f(0.325f, -0.175f);
-	glVertex2f(0.325f, -0.25f);
-	glVertex2f(0.025f, -0.25f);
+	glVertex2f(0.075f, -0.175f);
+	glVertex2f(0.25f, -0.175f);
+	glVertex2f(0.25f, -0.25f);
+	glVertex2f(0.075f, -0.25f);
+
+	//bottom right chamfer
+	glVertex2f(0.25f, -0.175f);
+	glVertex2f(0.3f, -0.175f);
+	glVertex2f(0.3f, -0.2f);
+	glVertex2f(0.25f, -0.25f);
 
 	glEnd();
 
@@ -379,16 +409,24 @@ void drawB(void)
 	glBegin(GL_QUADS);
 
 	//upper half : saffron -> white
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.0f, 0.25f);
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.325f, 0.25f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.325f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.0f, 0.25f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.3f, 0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
 
 	//lower half : white -> green
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.325f, 0.0f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.325f, -0.25f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.0f, -0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.3f, -0.25f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.0f, -0.25f);
 
 	glEnd();
 
@@ -428,16 +466,24 @@ void drawH(void)
 	glBegin(GL_QUADS);
 
 	//upper half : saffron -> white
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.0f, 0.25f);
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.3f, 0.25f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.0f, 0.25f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.3f, 0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
 
 	//lower half : white -> green
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.3f, -0.25f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.0f, -0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.3f, -0.25f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.0f, -0.25f);
 
 	glEnd();
 
@@ -446,34 +492,46 @@ void drawH(void)
 
 void drawA(void)
 {
-	//A (0.3 wide)
+	//A (0.3 wide, chamfered)
 
 	glColor3f(1.0f, 1.0f, 1.0f);
 	glBegin(GL_QUADS);
 
-	//top bar
-	glVertex2f(0.0f, 0.25f);
-	glVertex2f(0.3f, 0.25f);
-	glVertex2f(0.3f, 0.175f);
-	glVertex2f(0.0f, 0.175f);
-
 	//left leg
-	glVertex2f(0.0f, 0.25f);
-	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.0f, 0.2f);
+	glVertex2f(0.075f, 0.2f);
 	glVertex2f(0.075f, -0.25f);
 	glVertex2f(0.0f, -0.25f);
 
-	//right leg
+	//left top chamfer
+	glVertex2f(0.0f, 0.2f);
+	glVertex2f(0.05f, 0.25f);
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.075f, 0.2f);
+
+	//top bar
+	glVertex2f(0.075f, 0.25f);
 	glVertex2f(0.225f, 0.25f);
-	glVertex2f(0.3f, 0.25f);
+	glVertex2f(0.225f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//right top chamfer
+	glVertex2f(0.225f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.225f, 0.2f);
+
+	//right leg
+	glVertex2f(0.225f, 0.2f);
+	glVertex2f(0.3f, 0.2f);
 	glVertex2f(0.3f, -0.25f);
 	glVertex2f(0.225f, -0.25f);
 
 	//cross bar
-	glVertex2f(0.0f, 0.0375f);
-	glVertex2f(0.3f, 0.0375f);
-	glVertex2f(0.3f, -0.0375f);
-	glVertex2f(0.0f, -0.0375f);
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+	glVertex2f(0.075f, -0.0375f);
 
 	glEnd();
 
@@ -483,16 +541,24 @@ void drawA(void)
 	glBegin(GL_QUADS);
 
 	//upper half : saffron -> white
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.0f, 0.25f);
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.3f, 0.25f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.0f, 0.25f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.3f, 0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
 
 	//lower half : white -> green
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.3f, -0.25f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.0f, -0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.3f, -0.25f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.0f, -0.25f);
 
 	glEnd();
 
@@ -501,40 +567,52 @@ void drawA(void)
 
 void drawR(void)
 {
-	//R (0.3 wide)
+	//R (0.3 wide, chamfered)
 
 	glColor3f(1.0f, 1.0f, 1.0f);
 	glBegin(GL_QUADS);
 
-	//top bar
-	glVertex2f(0.0f, 0.25f);
-	glVertex2f(0.3f, 0.25f);
-	glVertex2f(0.3f, 0.175f);
-	glVertex2f(0.0f, 0.175f);
-
-	//left stem
+	//spine
 	glVertex2f(0.0f, 0.25f);
 	glVertex2f(0.075f, 0.25f);
 	glVertex2f(0.075f, -0.25f);
 	glVertex2f(0.0f, -0.25f);
 
-	//right stem
+	//top bar
+	glVertex2f(0.075f, 0.25f);
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.25f, 0.175f);
+	glVertex2f(0.075f, 0.175f);
+
+	//top right chamfer
+	glVertex2f(0.25f, 0.25f);
+	glVertex2f(0.3f, 0.2f);
+	glVertex2f(0.3f, 0.175f);
+	glVertex2f(0.25f, 0.175f);
+
+	//bowl stem
 	glVertex2f(0.225f, 0.175f);
 	glVertex2f(0.3f, 0.175f);
 	glVertex2f(0.3f, 0.0375f);
 	glVertex2f(0.225f, 0.0375f);
 
 	//middle bar
-	glVertex2f(0.0f, 0.0375f);
-	glVertex2f(0.3f, 0.0375f);
-	glVertex2f(0.3f, -0.0375f);
-	glVertex2f(0.0f, -0.0375f);
-
-	//slanted leg
+	glVertex2f(0.075f, 0.0375f);
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.225f, -0.0375f);
 	glVertex2f(0.075f, -0.0375f);
-	glVertex2f(0.2f, -0.0375f);
+
+	//bowl bottom chamfer (waist)
+	glVertex2f(0.225f, 0.0375f);
+	glVertex2f(0.3f, 0.0375f);
+	glVertex2f(0.2625f, -0.0375f);
+	glVertex2f(0.225f, -0.0375f);
+
+	//slanted leg (constant 0.075 width)
+	glVertex2f(0.1875f, -0.0375f);
+	glVertex2f(0.2625f, -0.0375f);
 	glVertex2f(0.3f, -0.25f);
-	glVertex2f(0.2f, -0.25f);
+	glVertex2f(0.225f, -0.25f);
 
 	glEnd();
 
@@ -544,16 +622,24 @@ void drawR(void)
 	glBegin(GL_QUADS);
 
 	//upper half : saffron -> white
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.0f, 0.25f);
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.3f, 0.25f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.0f, 0.25f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.3f, 0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
 
 	//lower half : white -> green
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.3f, -0.25f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.0f, -0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.3f, -0.25f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.0f, -0.25f);
 
 	glEnd();
 
@@ -587,16 +673,24 @@ void drawT(void)
 	glBegin(GL_QUADS);
 
 	//upper half : saffron -> white
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.0f, 0.25f);
-	glColor3f(1.0f, 0.6f, 0.2f);          glVertex2f(0.3f, 0.25f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.0f, 0.25f);
+	glColor3f(1.0f, 0.6f, 0.2f);
+	glVertex2f(0.3f, 0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
 
 	//lower half : white -> green
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.0f, 0.0f);
-	glColor3f(1.0f, 1.0f, 1.0f);          glVertex2f(0.3f, 0.0f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.3f, -0.25f);
-	glColor3f(0.0745f, 0.5333f, 0.0314f); glVertex2f(0.0f, -0.25f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.0f, 0.0f);
+	glColor3f(1.0f, 1.0f, 1.0f);
+	glVertex2f(0.3f, 0.0f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.3f, -0.25f);
+	glColor3f(0.0745f, 0.5333f, 0.0314f);
+	glVertex2f(0.0f, -0.25f);
 
 	glEnd();
 
@@ -613,12 +707,12 @@ void render(void)
 	//perspective projection is used, so push the scene back
 	glTranslatef(0.0f, 0.0f, -2.0f);
 
-	//B H A R A T : word is 1.95 wide, start at x = -0.975 so it is centred
-	glTranslatef(-0.975f, 0.0f, 0.0f);
+	//B H A R A T : every letter is 0.3 wide with 0.025 gap, word is 1.925 wide, start at x = -0.9625 so it is centred
+	glTranslatef(-0.9625f, 0.0f, 0.0f);
 	drawB();
-	glTranslatef(0.35f, 0.0f, 0.0f);  //B width + gap
-	drawH();
 	glTranslatef(0.325f, 0.0f, 0.0f); //letter width + gap
+	drawH();
+	glTranslatef(0.325f, 0.0f, 0.0f);
 	drawA();
 	glTranslatef(0.325f, 0.0f, 0.0f);
 	drawR();

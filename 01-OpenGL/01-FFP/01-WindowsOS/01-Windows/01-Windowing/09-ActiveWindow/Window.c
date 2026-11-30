@@ -74,7 +74,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpszCmdLi
 	hwnd = CreateWindowEx(
 		WS_EX_APPWINDOW,
 		szAppName,
-		TEXT("C:\MyProject\RTR-7-Harshal-Wadne\01-OpenGL\01-FFP\01-WindowsOS\01-Windows\01-Windowing\11-GameLoop: Harshal Wadne"),
+		TEXT("C:\MyProject\RTR-7-Harshal-Wadne\01-OpenGL\01-FFP\01-WindowsOS\01-Windows\01-Windowing\10-ActiveWindow : Harshal Wadne"),
 		WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, //macro
 		screenWidth / 2 - WIN_WIDTH / 2, //macro
 		screenHeight / 2 - WIN_HEIGHT / 2, //macro
@@ -191,6 +191,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT iMsg, WPARAM wParam, LPARAM lParam)  //
 		default:
 			break;
 		}
+		break;
 	case WM_CLOSE:
 		uninitialise();
 		break;

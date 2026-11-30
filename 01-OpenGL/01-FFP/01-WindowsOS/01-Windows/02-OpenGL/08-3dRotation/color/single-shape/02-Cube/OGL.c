@@ -349,9 +349,9 @@ void render(void) {
 	glLoadIdentity();
 	glTranslatef(0.0f, 0.0f, -5.0f);
 	//glScalef(0.75f, 0.75f, 0.75f);
-	glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
-	glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
-	glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
+	//glRotatef(angleCube, 1.0f, 0.0f, 0.0f);
+	//glRotatef(angleCube, 0.0f, 1.0f, 0.0f);
+	//glRotatef(angleCube, 0.0f, 0.0f, 1.0f);
 	// Draw Cube (colored vertices)
 	glBegin(GL_QUADS);
 	//front face 
